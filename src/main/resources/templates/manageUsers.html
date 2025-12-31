@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Users</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: white;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 8px;
+      color: #475569;
+    }
+
+    .menu-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .topbar h1 {
+      margin-left: 20px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: -280px;
+      width: 280px;
+      height: calc(100vh - 60px);
+      background: #1e293b;
+      color: white;
+      transition: left 0.3s ease;
+      z-index: 99;
+      padding: 30px 20px;
+    }
+
+    .sidebar.active {
+      left: 0;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 30px;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .sidebar nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .sidebar a:hover {
+      background: #334155;
+      color: white;
+    }
+
+    /* Main Content */
+    .dashboard {
+      margin-top: 60px;
+      padding: 30px 20px;
+      min-height: calc(100vh - 60px);
+      transition: margin-left 0.3s ease;
+    }
+
+    .dashboard.shifted {
+      margin-left: 280px;
+    }
+
+    .dashboard h2 {
+      margin-bottom: 30px;
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: white;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: -1px;
+    }
+
+    .tab-btn {
+      padding: 16px 24px;
+      border: none;
+      background: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      border-radius: 12px 12px 0 0;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #1e293b;
+      background: white;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+      background: white;
+      padding: 30px;
+      border-radius: 0 12px 12px 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* User Creation Form */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    .btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: #2563eb;
+    }
+
+    /* DataTable */
+    .datatable {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .datatable th,
+    .datatable td {
+      padding: 16px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .datatable th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #374151;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .datatable tr:hover {
+      background: #f8fafc;
+    }
+
+    .status {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status.active { background: #dcfce7; color: #166534; }
+    .status.inactive { background: #fee2e2; color: #dc2626; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .btn-edit { background: #f59e0b; }
+    .btn-edit:hover { background: #d97706; }
+    .btn-delete { background: #ef4444; }
+    .btn-delete:hover { background: #dc2626; }
+
+    /* Responsive */
+    @media (min-width: 1024px) {
+      .sidebar {
+        left: 0;
+      }
+      .dashboard {
+        margin-left: 280px;
+      }
+      .menu-btn {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard {
+        padding: 20px 15px;
+      }
+      .tabs {
+        flex-direction: column;
+      }
+      .tab-btn {
+        border-radius: 0;
+      }
+      .tab-content {
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <h1>Manage Users</h1>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <h2>My App</h2>
+    <nav>
+      <a href="#">Dashboard</a>
+      <a href="#">Transactions</a>
+      <a href="#">Users</a>
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+      <a href="#">Logout</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard" id="dashboard">
+    <h2>Users Management</h2>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('create')">Create User</button>
+      <button class="tab-btn" onclick="switchTab('list')">User List</button>
+    </div>
+
+    <!-- Create User Tab -->
+    <div id="create" class="tab-content active">
+      <form>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="john@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select required>
+            <option value="">Select role</option>
+            <option value="admin">Admin</option>
+            <option value="user">User</option>
+            <option value="manager">Manager</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select required>
+            <option value="">Select status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <button type="submit" class="btn">Create User</button>
+      </form>
+    </div>
+
+    <!-- User List Tab -->
+    <div id="list" class="tab-content">
+      <table class="datatable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>John Doe</td>
+            <td>john@example.com</td>
+            <td>Admin</td>
+            <td><span class="status active">Active</span></td>
+            <td>Dec 15, 2025</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-small btn-edit">Edit</button>
+                <button class="btn btn-small btn-delete">Delete</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Jane Smith</td>
+            <td>jane@example.com</td>
+            <td>Manager</td>
+            <td><span class="status active">Active</span></td>
+            <td>Nov 28, 2025</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-small btn-edit">Edit</button>
+                <button class="btn btn-small btn-delete">Delete</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Bob Johnson</td>
+            <td>bob@example.com</td>
+            <td>User</td>
+            <td><span class="status inactive">Inactive</span></td>
+            <td>Dec 01, 2025</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-small btn-edit">Edit</button>
+                <button class="btn btn-small btn-delete">Delete</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const dashboard = document.getElementById("dashboard");
+      
+      sidebar.classList.toggle("active");
+      dashboard.classList.toggle("shifted");
+    }
+
+    function switchTab(tabName) {
+      // Hide all tab contents
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      
+      // Remove active from all tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // Show selected tab
+      document.getElementById(tabName).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // Form submission
+    document.querySelector('form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('User created successfully!');
+    });
+  </script>
+
+</body>
+</html>

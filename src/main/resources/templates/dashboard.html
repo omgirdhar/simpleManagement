@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Dashboard</title>
+ <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <h1>Dashboard</h1>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <h2>My App</h2>
+    <nav>
+      <a href="#">Dashboard</a>
+      <a href="#">Transactions</a>
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+      <a href="#">Logout</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dashboard" id="dashboard">
+    <h2>Overview</h2>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Total Transactions</h3>
+        <p class="stat-number">128</p>
+      </div>
+
+      <div class="card">
+        <h3>Total Amount</h3>
+        <p class="stat-number">$24,560</p>
+      </div>
+
+      <div class="card">
+        <h3>This Month</h3>
+        <p class="stat-number">$4,320</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const dashboard = document.getElementById("dashboard");
+      
+      sidebar.classList.toggle("active");
+      dashboard.classList.toggle("shifted");
+    }
+  </script>
+
+</body>
+</html>
