@@ -17,25 +17,10 @@ public class WebController {
 	public String getDashboard() {
 		return "dashboard2";
 	}
-	
-	@GetMapping("/users")
-	public String getManageUsers() {
-		return "manageUsers";
-	}
-	
+		
 	@GetMapping("/changePassword")
 	public String getChangePassword() {
 		return "changePassword";
-	}
-	
-	@GetMapping("/projects")
-	public String getManageProjects() {
-		return "manageProjects";		
-	}
-	
-	@GetMapping("/tasks")
-	public String getManageTasks() {
-		return "manageTasks";
 	}
 	
 	@GetMapping("/reports")
